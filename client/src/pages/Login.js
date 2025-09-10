@@ -57,7 +57,7 @@ export default function Login() {
     localStorage.setItem('prenume', user.prenume);
     localStorage.setItem('isAdmin', user.is_admin);
 
-    if (user.is_admin) navigate('/admin');
+    if (user.is_admin) navigate('/admindashboard');
     else navigate('/dashboard');
   };
 

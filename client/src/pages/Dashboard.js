@@ -132,6 +132,9 @@ export default function Dashboard() {
                   >
                     Panou Admin
                   </Button>
+                            <Button variant="outlined" onClick={() => navigate('/admin/logs')}>
+                                          Vezi loguri
+                             </Button>
                 </Grid>
               )}
             </Grid>

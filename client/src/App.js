@@ -17,6 +17,7 @@ import Programare from './pages/Programare';
 import logo from './pages/logo.png';
 import AdminDashboard from './pages/AdminDashboard';
 import EditProgramareAdmin from './pages/EditProgramareAdmin';
+import Logs from './pages/Logs';
 
 
 function App() {
@@ -60,7 +61,7 @@ function App() {
           <Route path="/programare" element={<Programare />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/edit/:id" element={<EditProgramareAdmin />} />
-
+          <Route path="/admin/logs" element={<Logs />} />
         </Routes>
       </Container>
     </ThemeProvider>

@@ -33,6 +33,7 @@ router.post('/', authenticate, async (req, res) => {
     data,
     ora,
   } = req.body;
+
   try {
     const check = await pool.query(
       `SELECT * FROM programari WHERE data_programare = $1 AND ora = $2 AND serviciu = $3`,
@@ -41,6 +42,7 @@ router.post('/', authenticate, async (req, res) => {
     if (check.rows.length) {
       return res.status(400).json({ error: 'Slot deja ocupat.' });
     }
+
     const result = await pool.query(
       `INSERT INTO programari
         (user_id, idnp, nume, prenume, data_nasterii, telefon, serviciu, locatie, data_programare, ora)
@@ -59,10 +61,22 @@ router.post('/', authenticate, async (req, res) => {
         ora,
       ]
     );
-    res.json(result.rows[0]);
+
+    (async () => {
+      try {
+        await pool.query(
+          'INSERT INTO logs (user_id, action) VALUES ($1, $2)',
+          [req.userId, `created programare ${result.rows[0].id}`]
+        );
+      } catch (logErr) {
+        console.error('Eroare la inserare log:', logErr);
+      }
+    })();
+
+    return res.status(201).json(result.rows[0]);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Eroare server.' });
+    return res.status(500).json({ error: 'Eroare server.' });
   }
 });
 
@@ -142,7 +156,7 @@ router.put('/:id', authenticate, async (req, res) => {
     telefon,
     serviciu,
     locatie,
-    data,        
+    data,
     ora,
   } = req.body;
 
@@ -155,7 +169,6 @@ router.put('/:id', authenticate, async (req, res) => {
       return res.status(404).json({ error: 'Programare inexistentă.' });
     }
 
-   
     const checkSlot = await pool.query(
       `SELECT * FROM programari WHERE data_programare = $1 AND ora = $2 AND serviciu = $3 AND id != $4`,
       [data, ora, serviciu, id]
@@ -163,7 +176,6 @@ router.put('/:id', authenticate, async (req, res) => {
     if (checkSlot.rows.length) {
       return res.status(400).json({ error: 'Slot deja ocupat.' });
     }
-    
 
     const updateResult = await pool.query(
       `UPDATE programari
@@ -192,14 +204,23 @@ router.put('/:id', authenticate, async (req, res) => {
       ]
     );
 
+    (async () => {
+      try {
+        await pool.query(
+          'INSERT INTO logs (user_id, action) VALUES ($1, $2)',
+          [req.userId, `updated programare ${id}`]
+        );
+      } catch (logErr) {
+        console.error('Eroare la inserare log:', logErr);
+      }
+    })();
+
     res.json(updateResult.rows[0]);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Eroare server.' });
   }
 });
-
-
 
 router.delete('/:id', authenticate, async (req, res) => {
   if (!req.isAdmin) {
@@ -208,6 +229,19 @@ router.delete('/:id', authenticate, async (req, res) => {
   const { id } = req.params;
   try {
     await pool.query(`DELETE FROM programari WHERE id = $1`, [id]);
+
+    
+    (async () => {
+      try {
+        await pool.query(
+          'INSERT INTO logs (user_id, action) VALUES ($1, $2)',
+          [req.userId, `deleted programare ${id}`]
+        );
+      } catch (logErr) {
+        console.error('Eroare la inserare log:', logErr);
+      }
+    })();
+
     res.json({ message: 'Programare ștearsă cu succes.' });
   } catch (err) {
     console.error(err);

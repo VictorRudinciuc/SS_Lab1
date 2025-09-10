@@ -26,6 +26,8 @@ export default function AdminDashboard() {
   const navigate = useNavigate();
   const token = localStorage.getItem('token');
 
+
+
   useEffect(() => {
     setLoading(true);
     fetch('http://localhost:4000/programari/all', {
@@ -118,6 +120,7 @@ export default function AdminDashboard() {
                         >
                           Editează
                         </Button>
+              
                       </Grid>
                       <Grid item>
                         <Button
