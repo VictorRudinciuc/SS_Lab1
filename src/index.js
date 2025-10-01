@@ -43,8 +43,13 @@ app.get('/search', async (req, res) => {
       'SELECT id, nume, email FROM "user".register WHERE LOWER(nume) LIKE LOWER($1)',
       [`%${nume}%`]
     );
+    const transformed = result.rows.map(user => ({
+      ...user,
+      nume: user.nume ? user.nume.toUpperCase() : null
+    }));
 
-    res.json(result.rows);
+    res.json(transformed);
+  
   } catch (err) {
     console.error('Eroare la /search', err);
     res.status(500).json({ error: 'Eroare server.' });
